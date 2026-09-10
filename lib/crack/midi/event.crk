@@ -611,6 +611,19 @@ class Track {
     String name;
     Array[Event] __events;
 
+    ## Helper function for find() (implements the binary search).
+    @static int __binsearch(Array[Event] events, uint time, int start, int end) {
+        if (end - start < 2)
+            return events[start].time < time ? end : start;
+
+        mid := start + (end - start) / 2;
+        if (events[mid].time < time)
+            # Search the upper range.
+            return __binsearch(events, time, mid, end);
+        else
+            return __binsearch(events, time, start, mid);
+    }
+
     class TrackEventSource : SeekableEventSource {
         Array[Event] __events;
         uint __i;
@@ -623,27 +636,13 @@ class Track {
         Event elem() { return __events[__i]; }
 
         void setPos(uint pos) {
-            uint binsearch(Array[Event] events, uint bottom, uint top,
-                           uint target) {
-                if (target <= events[bottom].time)
-                    return bottom;
-                else if (top - bottom == 1)
-                    return top;
-
-                mid := bottom + (top - bottom) / 2;
-                if (target < events[mid].time)
-                    return binsearch(events, bottom, mid, target);
-                else
-                    return binsearch(events, mid, top, target);
-            }
-
             # rule out some simple conditions
             if (!__events || pos <= __events[0].time)
                 __i = 0;
             else if (pos > __events[-1].time)
                 __i =  __events.count();
 
-            __i = binsearch(__events, 0, __events.count(), pos);
+            __i = __binsearch(__events, pos, 0, __events.count());
         }
 
         uint getPos() {
@@ -738,24 +737,11 @@ class Track {
         return __events[index];
     }
 
-    ## Helper function for find() (implements the binary search).
-    @final int __binsearch(uint time, int start, int end) {
-        if (end - start < 2)
-            return __events[start].time < time ? end : start;
-
-        mid := start + (end - start) / 2;
-        if (__events[mid].time < time)
-            # Search the upper range.
-            return __binsearch(time, mid, end);
-        else
-            return __binsearch(time, start, mid);
-    }
-
     ## Finds the lowest index with time 'time'.  If there is no event with
     ## time 'time' in the track, returns the index of the first event with
     ## greater time or 'end' if all events are less than the time.
     @final int find(uint time) {
-        return __binsearch(time, 0, __events.count());
+        return __binsearch(__events, time, 0, __events.count());
     }
 
     ## Finds the index of 'event' in the track, returns -1 if not found.
