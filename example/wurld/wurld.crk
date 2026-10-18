@@ -685,8 +685,11 @@ class DemoApp : Renderable @implements KeyboardHandler, MouseMotionHandler,
     }
 
     bool onMouseMotion(MouseMotionEvent evt) {
-        yaw = addAngle(yaw, float(int(evt.x) - 320) * -0.01);
-        pitch = addAngle(pitch, float(int(evt.y) - 240) * -0.01);
+        if (!evt.xrel && !evt.yrel)
+            return false;
+
+        yaw = addAngle(yaw, float(evt.xrel) * -0.01);
+        pitch = addAngle(pitch, float(evt.yrel) * -0.01);
         SDL_WarpMouse(320, 240);
         viewChanged = true;
         return false;
