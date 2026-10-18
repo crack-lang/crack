@@ -13,6 +13,8 @@ uint8_t SDL_KeyboardEvent_GetState(SDL_KeyboardEvent *evt) { return evt->state; 
 SDL_MouseMotionEvent *SDL_Event_GetMotion(SDL_Event *evt) { return &evt->motion; }
 uint SDL_MouseMotionEvent_GetX(SDL_MouseMotionEvent *evt) { return evt->x; }
 uint SDL_MouseMotionEvent_GetY(SDL_MouseMotionEvent *evt) { return evt->y; }
+Sint16 SDL_MouseMotionEvent_GetXRel(SDL_MouseMotionEvent *evt) { return evt->xrel; }
+Sint16 SDL_MouseMotionEvent_GetYRel(SDL_MouseMotionEvent *evt) { return evt->yrel; }
 SDL_ResizeEvent *SDL_Event_GetResize(SDL_Event *evt) { return &evt->resize; }
 int16_t SDL_ResizeEvent_GetW(SDL_ResizeEvent *evt) { return evt->w; }
 int16_t SDL_ResizeEvent_GetH(SDL_ResizeEvent *evt) { return evt->h; }
@@ -65,7 +67,6 @@ SDL_MouseButtonEvent *SDL_Event_GetMouseButtonEvent(SDL_Event *evt) {
 }
 
 struct Undef {};
-
 
 #include "ext/Module.h"
 #include "ext/Type.h"
@@ -301,6 +302,16 @@ void crack_ext__sdl_cinit(crack::ext::Module *mod) {
                      );
        f->addArg(type_SDL_MouseMotionEvent, "evt");
 
+    f = mod->addFunc(type_int16, "SDL_MouseMotionEvent_GetXRel",
+                     (void *)SDL_MouseMotionEvent_GetXRel
+                     );
+       f->addArg(type_SDL_MouseMotionEvent, "evt");
+
+    f = mod->addFunc(type_int16, "SDL_MouseMotionEvent_GetYRel",
+                     (void *)SDL_MouseMotionEvent_GetYRel
+                     );
+       f->addArg(type_SDL_MouseMotionEvent, "evt");
+
     f = mod->addFunc(type_SDL_ResizeEvent, "SDL_Event_GetResize",
                      (void *)SDL_Event_GetResize
                      );
@@ -386,6 +397,11 @@ void crack_ext__sdl_cinit(crack::ext::Module *mod) {
                      );
        f->addArg(type_uint, "x");
        f->addArg(type_uint, "y");
+
+    f = mod->addFunc(type_int, "SDL_ShowCursor",
+                     (void *)SDL_ShowCursor
+                     );
+       f->addArg(type_int, "toggle");
 
     f = mod->addFunc(type_int, "SDL_PollEvent",
                      (void *)SDL_PollEvent

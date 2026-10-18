@@ -9,7 +9,7 @@ import crack.io cout, cerr, FDReader, Formatter, FStr, Reader, Writer;
 import crack.time TimeDelta;
 import crack.net Poller;
 import crack.runtime TimeVal, floor;
-@import crack.ann define, interface, impl, struct;
+@import crack.ann cvars, define, interface, impl, struct;
 import crack.cont.list List;
 import crack.math cos, sin, sqrt;
 import crack.ext._sdl SDL_Event, SDL_EventNew, SDL_Event_GetType,
@@ -17,6 +17,7 @@ import crack.ext._sdl SDL_Event, SDL_EventNew, SDL_Event_GetType,
     SDL_Event_GetMotion,
     SDL_Event_GetJoyAxisEvent,
     SDL_Event_GetJoyButtonEvent,
+    SDL_Event_GetResize,
     SDL_KeyboardEvent_GetKeysym,
     SDL_JoyAxisEvent,
     SDL_JoyButtonEvent,
@@ -26,12 +27,16 @@ import crack.ext._sdl SDL_Event, SDL_EventNew, SDL_Event_GetType,
     SDL_keysym_GetSym,
     SDL_MouseMotionEvent_GetX,
     SDL_MouseMotionEvent_GetY,
+    SDL_MouseMotionEvent_GetXRel,
+    SDL_MouseMotionEvent_GetYRel,
     SDL_GL_SetAttribute, SDL_GL_SwapBuffers, SDL_Init, SDL_PollEvent,
-    SDL_Quit, SDL_SetVideoMode, SDL_GL_RED_SIZE, SDL_GL_GREEN_SIZE,
+    SDL_Quit, SDL_SetVideoMode,
+    SDL_ResizeEvent_GetH, SDL_ResizeEvent_GetW,
+    SDL_GL_RED_SIZE, SDL_GL_GREEN_SIZE,
     SDL_GL_BLUE_SIZE, SDL_INIT_EVERYTHING, SDL_FULLSCREEN, SDL_JOYAXISMOTION,
     SDL_JOYBUTTONDOWN, SDL_JOYBUTTONUP, SDL_KEYDOWN, SDL_KEYUP,
     SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP, SDL_MOUSEMOTION, SDL_OPENGL,
-    SDL_QUIT, SDL_RESIZABLE;
+    SDL_QUIT, SDL_RESIZABLE, SDL_VIDEORESIZE;
 import crack.ext._gl glBegin, glBindTexture, glBlendFunc, glClear, glClearColor,
     glClearDepth, glColor3d, glColor3fv, glDepthFunc, glDepthMask, glFlush,
     glGenTextures, glGetError,
@@ -864,9 +869,10 @@ class Graphics {
 }
 
 class MouseMotionEvent {
-    uint x, y;
-
-    oper init(uint x, uint y) : x = x, y = y {}
+    @cvars {
+        uint x, y;
+        int16 xrel, yrel;
+    }
 }
 
 @interface MouseMotionHandler {
@@ -934,6 +940,16 @@ class JoyButtonEvent : Object, SDL_JoyButtonEvent {
     @abstract bool onJoyButtonUp(JoyButtonEvent event);
 }
 
+class ResizeEvent {
+    @cvars {
+        int width, height;
+    }
+}
+
+@interface ResizeHandler {
+    @abstract bool onResize(ResizeEvent event);
+}
+
 ## A g3d application.  Takes care of initialization shutdown and provides the
 ## application event loop.
 class App {
@@ -963,6 +979,9 @@ class App {
     List[JoyAxisHandler] joyAxisHandlers = {};
 
     List[JoyButtonHandler] joyButtonHandlers = {};
+
+    ## List of resize handlers.
+    List[ResizeHandler] resizeHandlers = {};
 
     ## The render frame handler, this handler gets called every render frame.
     RenderFrameHandler renderFrameHandler;
@@ -1079,8 +1098,10 @@ class App {
                 motion := SDL_Event_GetMotion(evt);
                 x := SDL_MouseMotionEvent_GetX(motion);
                 y := SDL_MouseMotionEvent_GetY(motion);
+                xrel := SDL_MouseMotionEvent_GetXRel(motion);
+                yrel := SDL_MouseMotionEvent_GetYRel(motion);
 
-                MouseMotionEvent mevt = {x, y};
+                MouseMotionEvent mevt = {x, y, xrel, yrel};
                 for (handler :in mouseMotionHandlers)
                     if (handler.onMouseMotion(mevt))
                         break;
@@ -1111,6 +1132,16 @@ class App {
                 JoyButtonEvent event = {SDL_Event_GetJoyButtonEvent(evt)};
                 for (handler :in joyButtonHandlers) {
                     if (handler.onJoyButtonUp(event))
+                        break;
+                }
+            } else if (evtType == SDL_VIDEORESIZE) {
+                e := SDL_Event_GetResize(evt);
+                ResizeEvent event = {
+                    SDL_ResizeEvent_GetW(e),
+                    SDL_ResizeEvent_GetH(e),
+                };
+                for (handler :in resizeHandlers) {
+                    if (handler.onResize(event))
                         break;
                 }
             } else {

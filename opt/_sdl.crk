@@ -26,6 +26,8 @@
     @inject 'SDL_MouseMotionEvent *SDL_Event_GetMotion(SDL_Event *evt) { return &evt->motion; }\n';
     @inject 'uint SDL_MouseMotionEvent_GetX(SDL_MouseMotionEvent *evt) { return evt->x; }\n';
     @inject 'uint SDL_MouseMotionEvent_GetY(SDL_MouseMotionEvent *evt) { return evt->y; }\n';
+    @inject 'Sint16 SDL_MouseMotionEvent_GetXRel(SDL_MouseMotionEvent *evt) { return evt->xrel; }\n';
+    @inject 'Sint16 SDL_MouseMotionEvent_GetYRel(SDL_MouseMotionEvent *evt) { return evt->yrel; }\n';
     @inject 'SDL_ResizeEvent *SDL_Event_GetResize(SDL_Event *evt) { return &evt->resize; }\n';
     @inject 'int16_t SDL_ResizeEvent_GetW(SDL_ResizeEvent *evt) { return evt->w; }\n';
     @inject 'int16_t SDL_ResizeEvent_GetH(SDL_ResizeEvent *evt) { return evt->h; }\n';
@@ -143,6 +145,8 @@ struct Undef {};
     SDL_MouseMotionEvent SDL_Event_GetMotion(SDL_Event evt);
     uint SDL_MouseMotionEvent_GetX(SDL_MouseMotionEvent evt);
     uint SDL_MouseMotionEvent_GetY(SDL_MouseMotionEvent evt);
+    int16 SDL_MouseMotionEvent_GetXRel(SDL_MouseMotionEvent evt);
+    int16 SDL_MouseMotionEvent_GetYRel(SDL_MouseMotionEvent evt);
     class SDL_ResizeEvent;
     SDL_ResizeEvent SDL_Event_GetResize(SDL_Event evt);
     int16 SDL_ResizeEvent_GetW(SDL_ResizeEvent evt);
@@ -181,6 +185,7 @@ struct Undef {};
     SDL_MouseButtonEvent SDL_Event_GetMouseButtonEvent(SDL_Event evt);
 
     void SDL_WarpMouse(uint x, uint y);
+    int SDL_ShowCursor(int toggle);
 
     const uint32 SDL_NOEVENT,
                  SDL_KEYDOWN,
