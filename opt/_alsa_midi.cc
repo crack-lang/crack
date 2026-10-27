@@ -17,6 +17,14 @@ void snd_seq_event_setNoteOn(snd_seq_event_t *event,                            
                                      ) {
         snd_seq_ev_set_controller(event, channel, cc, val);
     }
+
+    void snd_seq_event_setPitchBend(snd_seq_event_t *event,
+                                     int channel,
+                                     int val
+                                     ) {
+        snd_seq_ev_set_pitchbend(event, channel, val);
+    }
+
     snd_seq_ev_note_t *snd_seq_event_getNote(snd_seq_event_t *event) {
         return &event->data.note;
     }
@@ -50,7 +58,6 @@ void snd_seq_event_setNoteOn(snd_seq_event_t *event,                            
         return NULL;
     }
 typedef int Undef;
-
 
 #include "ext/Module.h"
 #include "ext/Type.h"
@@ -222,6 +229,19 @@ f = type_snd_seq_event_t->addStaticMethod(
               );
     f->addArg(type_int,
               "cc"
+              );
+    f->addArg(type_int,
+              "val"
+              );
+
+
+    f = type_snd_seq_event_t->addMethod(
+        type_void,
+        "setPitchBend",
+        (void *)snd_seq_event_setPitchBend
+    );
+    f->addArg(type_int,
+              "channel"
               );
     f->addArg(type_int,
               "val"

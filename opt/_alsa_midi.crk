@@ -58,6 +58,14 @@
                                          ) {
             snd_seq_ev_set_controller(event, channel, cc, val);
         }
+
+        void snd_seq_event_setPitchBend(snd_seq_event_t *event,
+                                         int channel,
+                                         int val
+                                         ) {
+            snd_seq_ev_set_pitchbend(event, channel, val);
+        }
+
         snd_seq_ev_note_t *snd_seq_event_getNote(snd_seq_event_t *event) {
             return &event->data.note;
         }
@@ -215,6 +223,9 @@
 
         @cname snd_seq_event_setController
         void setController(int channel, int cc, int val);
+
+        @cname snd_seq_event_setPitchBend
+        void setPitchBend(int channel, int val);
 
         @cname snd_seq_event_getNote
         snd_seq_ev_note_t getNote();

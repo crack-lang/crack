@@ -39,6 +39,9 @@ class _Event : Object, snd_seq_event_t {
         } else if (eventType.isSubclass(ControlChange)) {
             e := ControlChange.cast(event);
             setController(e.channel, e.controller, e.value);
+        } else if (eventType.isSubclass(PitchWheel)) {
+            e := PitchWheel.cast(event);
+            setPitchBend(e.channel, e.value);
         } else {
             throw AssertionError(FStr() `Unknown midi event type: \
 $(eventType.name)\n`);
