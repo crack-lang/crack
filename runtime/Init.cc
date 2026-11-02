@@ -49,6 +49,10 @@ extern "C" int crack_runtime_stat(const char *path, struct stat *buf) {
     return stat(path, buf);
 }
 
+extern "C" int crack_runtime_lstat(const char *path, struct stat *buf) {
+    return lstat(path, buf);
+}
+
 // Forward declare the math module initializer.
 extern "C" void crack_runtime__math_cinit(Module *mod);
 
@@ -221,6 +225,12 @@ extern "C" void crack_runtime_cinit(Module *mod) {
 
     f = mod->addFunc(intType, "stat", (void *)crack_runtime_stat,
                      "crack_runtime_stat"
+                     );
+    f->addArg(byteptrType, "path");
+    f->addArg(statType, "buf");
+
+    f = mod->addFunc(intType, "lstat", (void *)crack_runtime_lstat,
+                     "crack_runtime_lstat"
                      );
     f->addArg(byteptrType, "path");
     f->addArg(statType, "buf");
